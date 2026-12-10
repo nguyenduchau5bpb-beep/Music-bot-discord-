@@ -1,0 +1,39 @@
+services:
+  # 1) Máy chủ nhạc Lavalink (Docker)
+  - type: web
+    name: lavalink
+    runtime: docker
+    dockerfilePath: ./lavalink/Dockerfile
+    dockerContext: ./lavalink
+    plan: starter          # free (512MB) rất dễ hết RAM với Lavalink
+    healthCheckPath: /version
+    envVars:
+      - key: LAVALINK_PASSWORD
+        sync: false
+      - key: YT_OAUTH_ENABLED
+        value: "true"
+      - key: YT_REFRESH_TOKEN
+        sync: false
+      - key: SPOTIFY_CLIENT_ID
+        sync: false
+      - key: SPOTIFY_CLIENT_SECRET
+        sync: false
+
+  # 2) Bot Discord
+  - type: web
+    name: music-bot
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node index.js
+    envVars:
+      - key: DISCORD_TOKEN
+        sync: false
+      - key: LAVALINK_HOST
+        sync: false        # vd: lavalink-xxxx.onrender.com
+      - key: LAVALINK_PORT
+        value: "443"
+      - key: LAVALINK_SECURE
+        value: "true"
+      - key: LAVALINK_PASSWORD
+        sync: false
